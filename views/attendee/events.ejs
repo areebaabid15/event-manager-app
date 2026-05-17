@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title><%= event.title %></title>
+
+  <!-- Bootstrap + icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+
+  <style>
+    :root {
+      --primary-color: #750630;
+      --hover-color: #8e4863;
+      --light-bg: #f5f7fa;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(to right, var(--primary-color), var(--hover-color));
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #fff;
+      min-height: 100%;
+    }
+
+    .top-nav {
+      background-color: rgba(255, 255, 255, 0.95);
+      padding: 1rem 1.5rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .top-nav a {
+      color: var(--primary-color);
+      margin-right: 1rem;
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.3s ease;
+    }
+
+    .top-nav a:hover {
+      color: var(--hover-color);
+      text-decoration: underline;
+    }
+
+    .event-header {
+      background-color: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      padding: 3rem 1rem 2rem;
+      text-align: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .event-card {
+      background: #fff;
+      color: #333;
+      padding: 2rem;
+      border-radius: 1.25rem;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-main {
+      background-color: white;
+      color: var(--primary-color);
+      font-weight: 600;
+      padding: 0.75rem 1.75rem;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn-main:hover {
+      background-color: var(--hover-color);
+      color: white;
+      transform: translateY(-2px);
+    }
+
+    .form-label {
+      font-weight: 600;
+      color: var(--primary-color);
+    }
+
+    .form-text {
+      font-size: 0.85rem;
+      color: #888;
+    }
+
+    .alert-warning {
+      border-left: 4px solid var(--primary-color);
+    }
+
+    button[type="submit"].btn-primary {
+      background-color: var(--primary-color);
+      border: none;
+    }
+
+    button[type="submit"].btn-primary:hover {
+      background-color: var(--hover-color);
+    }
+
+    @media (max-width: 768px) {
+      .event-header h1 {
+        font-size: 1.75rem;
+      }
+      .event-card {
+        padding: 1.5rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Navigation -->
+  <div class="top-nav">
+    <a href="/"><i class="bi bi-house-door"></i> Home</a>
+    <a href="/attendee"><i class="bi bi-arrow-left-circle"></i> Back to Events</a>
+  </div>
+
+  <!-- Header -->
+  <div class="event-header">
+    <h1 class="fw-bold"><%= event.title %></h1>
+    <p class="small text-light">
+      <i class="bi bi-calendar-event me-1"></i>
+      <%= new Date(event.event_date).toLocaleString() %>
+    </p>
+  </div>
+
+  <!-- event details  -->
+  <div class="container py-5">
+    <div class="event-card mx-auto" style="max-width: 700px;">
+      <p class="mb-4"><%= event.description %></p>
+
+      <% if (typeof message !== 'undefined' && message.startsWith('Thanks')) { %>
+        <!--booking confirmed message diaplayer -->
+        <div class="text-center mt-4">
+          <div class="mb-4">
+            <i class="bi bi-check-circle-fill" style="font-size: 3rem; color: var(--primary-color);"></i>
+          </div>
+          <h3 class="mb-3">Booking Confirmed!</h3>
+          <p><%= message %></p>
+          <div class="mt-4">
+            <a href="/attendee" class="btn btn-main">
+              <i class="bi bi-arrow-left-circle"></i> Back to Attendee Home
+            </a>
+          </div>
+        </div>
+
+      <% } else { %>
+        <!-- Booking form -->
+        <form method="POST" action="/attendee/book">
+          <input type="hidden" name="event_id" value="<%= event.id %>">
+
+          <div class="mb-3">
+            <label class="form-label">🎟️ Full Price Tickets (£<%= event.full_price %>)</label>
+            <input type="number" name="full_tickets" class="form-control" min="0" max="<%= event.full_qty %>" required>
+            <div class="form-text"><%= event.full_qty %> tickets available</div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">🎫 Concession Tickets (£<%= event.concession_price %>)</label>
+            <input type="number" name="concession_tickets" class="form-control" min="0" max="<%= event.concession_qty %>" required>
+            <div class="form-text"><%= event.concession_qty %> tickets available</div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Your Name</label>
+            <input type="text" name="attendee_name" class="form-control" placeholder="Enter your name" required>
+          </div>
+
+          <% if (typeof message !== 'undefined' && message) { %>
+            <div class="alert alert-warning text-center mt-3"><%= message %></div>
+          <% } %>
+
+          <div class="d-grid mt-4">
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-check-circle me-1"></i> Book Tickets
+            </button>
+          </div>
+        </form>
+      <% } %>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
